@@ -83,6 +83,35 @@ ros2 topic hz /dexhand_left/cmd
 有效输入持续更新时，默认输出接近 50 Hz；没有有效输入时不会发布命令。
 跨机器运行时，两端 `ROS_DOMAIN_ID` 必须一致，`ROS_LOCALHOST_ONLY=0`。
 
+## 键盘控制全身跟随
+
+全身跟随由 `roboparty_teleop` 提供；本包的键盘节点仅调用其服务，**不控制
+灵巧手启停，也不切换手部输入模式**。先启动全身 GMR/遥操作服务，并保持上面的
+双手映射 launch 正在运行；随后在另一个已加载环境的交互终端执行：
+
+```bash
+ros2 run roboparty_dexhand_teleop teleop_keyboard
+```
+
+| 按键 | 操作 |
+| --- | --- |
+| `a` | 调用 `/start_teleop`，请求开启全身跟随 |
+| `x` | 调用 `/stop_teleop`，请求返回默认站姿参考 |
+| `q` 或 `Ctrl+C` | 退出键盘程序；不会停止已开启的跟随 |
+
+按键无需回车，使用时让该终端获得焦点。`x` 不是急停或电机断电；需要结束跟随时，
+先按 `x` 再退出。键盘节点运行前，`roboparty_teleop` 的部署配置必须启用
+`deploy.services: true`，且以下两个服务均可用：
+
+```bash
+ros2 service type /start_teleop
+ros2 service type /stop_teleop
+```
+
+它们应为 `std_srvs/srv/Trigger`。跨机器使用还需网络互通，并保持两端
+`ROS_DOMAIN_ID` 一致、`ROS_LOCALHOST_ONLY=0`。完整的全身启动顺序、服务未就绪
+排查、命名空间参数和安全注意事项见[全身与手柄 SOP](docs/FULL_BODY_CONTROLLER_SOP.md#6-独立终端键盘控制全身跟随)。
+
 ## 常用配置
 
 | launch 参数 | 默认值 | 说明 |
